@@ -1,0 +1,13 @@
+{
+  "model_name": "resnet18_multilabel",
+  "input_size": [
+    224,
+    224
+  ],
+  "diseases": {
+    "miner": "Minador",
+    "rust": "Roya",
+    "phoma": "Antracnosis"
+  },
+  "threshold": 0.5
+}

@@ -1,0 +1,58 @@
+services:
+  model-train:
+    build:
+      context: .
+      dockerfile: train/Dockerfile
+    image: coffee-model-train
+    volumes:
+      - ./data:/app/data
+      - ./model:/app/model
+    command: ["python", "train_model.py"]
+
+  model-api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: coffee-model-api
+    depends_on:
+      - model-train
+    volumes:
+      - ./model:/app/model:ro
+      - ./data:/app/data:ro
+      - ./data/logs:/app/logs
+    ports:
+      - "8000:8000"
+
+  web-demo:
+    build:
+      context: .
+      dockerfile: web-demo/Dockerfile
+    image: coffee-web-demo
+    #depends_on:
+      #- model-api
+    environment:
+      - API_URL=http://host.docker.internal:8000/predict
+    ports:
+      - "8501:8501"
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    image: coffee-dashboard
+    #depends_on:
+    #  - model-api
+    volumes:
+      - ./data/logs:/app/logs
+    ports:
+      - "8502:8501"
+
+  #yolo-demo:
+  #  build:
+  #    context: .
+  #    dockerfile: yolo-demo/Dockerfile
+  #  image: coffee-yolo-demo
+  #  volumes:
+  #    - ./model:/app/model
+  #  ports:
+  #    - "9000:9000"
